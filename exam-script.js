@@ -160,8 +160,8 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
         subjectConfig.questionBank = alcQuestions;
     } else if (uniqueCode.toLowerCase() === 'fsece2026') {
         currentSubject = '2nd ECE FS Python';
-        subjectConfig.tableName = '"2ndecefs"';
-        subjectConfig.resultsTable = '"2ndecefsresults"';
+        subjectConfig.tableName = '2ndecefs';
+        subjectConfig.resultsTable = '2ndecefsresults';
         subjectConfig.questionBank = fspythonQuestions;
         subjectConfig.totalQuestions = 20; // FS exam has 20 questions
         subjectConfig.maxMarks = 25; // FS exam has 25 marks
