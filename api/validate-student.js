@@ -24,7 +24,7 @@ export default async function handler(req, res) {
         const sql = neon(process.env.NEON_DATABASE_URL);
         
         // Clean table name - remove extra quotes if present
-        const cleanTableName = tableName.replace(/"/g, '');
+        const cleanTableName = tableName.replace(/"/g, '').trim();
         
         console.log('🔍 Validating student:', {
             originalTableName: tableName,
@@ -33,15 +33,11 @@ export default async function handler(req, res) {
             uniqueCode: uniqueCode
         });
         
-        // Query to validate student with proper table name escaping
-        // Using UPPER() for case-insensitive unique_code comparison
-        const query = `
-            SELECT * FROM "${cleanTableName}"
-            WHERE roll_number = $1 
-            AND UPPER(unique_code) = UPPER($2)
-            AND is_active = true
-            LIMIT 1
-        `;
+        // Build query with table name directly embedded
+        // Cannot use parameterized table names in PostgreSQL
+        const query = `SELECT * FROM "${cleanTableName}" WHERE roll_number = $1 AND UPPER(unique_code) = UPPER($2) AND is_active = true LIMIT 1`;
+        
+        console.log('Query:', query);
         
         const params = [rollNumber, uniqueCode];
         

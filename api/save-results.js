@@ -33,7 +33,7 @@ export default async function handler(req, res) {
         const sql = neon(process.env.NEON_DATABASE_URL);
         
         // Clean table name - remove extra quotes if present
-        const cleanTableName = tableName.replace(/"/g, '');
+        const cleanTableName = tableName.replace(/"/g, '').trim();
         
         console.log('💾 Attempting to save results:', {
             originalTableName: tableName,
@@ -42,28 +42,10 @@ export default async function handler(req, res) {
             marks: marks
         });
         
-        // Insert results into the respective results table
-        // Using parameterized query with proper table name escaping
-        const query = `
-            INSERT INTO "${cleanTableName}" (
-                roll_number,
-                correct_answers,
-                wrong_answers,
-                total_questions,
-                marks,
-                percentage,
-                user_answers
-            ) VALUES ($1, $2, $3, $4, $5, $6, $7)
-            ON CONFLICT (roll_number) DO UPDATE SET
-                correct_answers = EXCLUDED.correct_answers,
-                wrong_answers = EXCLUDED.wrong_answers,
-                total_questions = EXCLUDED.total_questions,
-                marks = EXCLUDED.marks,
-                percentage = EXCLUDED.percentage,
-                user_answers = EXCLUDED.user_answers,
-                submitted_at = CURRENT_TIMESTAMP
-            RETURNING *
-        `;
+        // Build query with table name directly embedded (single line to avoid parsing issues)
+        const query = `INSERT INTO "${cleanTableName}" (roll_number, correct_answers, wrong_answers, total_questions, marks, percentage, user_answers) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (roll_number) DO UPDATE SET correct_answers = EXCLUDED.correct_answers, wrong_answers = EXCLUDED.wrong_answers, total_questions = EXCLUDED.total_questions, marks = EXCLUDED.marks, percentage = EXCLUDED.percentage, user_answers = EXCLUDED.user_answers, submitted_at = CURRENT_TIMESTAMP RETURNING *`;
+        
+        console.log('Query:', query);
         
         const params = [
             rollNumber,
