@@ -33,24 +33,25 @@ export default async function handler(req, res) {
             uniqueCode: uniqueCode
         });
         
-        // Use string concatenation instead of template literals
-        // This avoids any potential parsing issues with the Neon library
-        const query = 'SELECT * FROM "' + cleanTableName + '" WHERE roll_number = $1 AND UPPER(unique_code) = UPPER($2) AND is_active = true LIMIT 1';
+        // Use Neon's tagged template syntax with string interpolation
+        // Note: table name is NOT parameterized (can't be), but values are
+        const result = await sql`
+            SELECT * FROM ${sql('"' + cleanTableName + '"')} 
+            WHERE roll_number = ${rollNumber} 
+            AND UPPER(unique_code) = UPPER(${uniqueCode}) 
+            AND is_active = true 
+            LIMIT 1
+        `;
         
-        console.log('Query:', query);
+        console.log('Query executed, result count:', result.length);
         
-        const params = [rollNumber, uniqueCode];
-        
-        // Execute query using sql.query() for parameterized queries
-        const result = await sql.query(query, params);
-        
-        if (result.rows && result.rows.length > 0) {
+        if (result && result.length > 0) {
             // Student found and credentials are valid
             console.log('✅ Student validated:', rollNumber);
             return res.status(200).json({
                 success: true,
                 valid: true,
-                student: result.rows[0]
+                student: result[0]
             });
         } else {
             // Student not found or credentials invalid

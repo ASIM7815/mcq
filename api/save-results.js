@@ -42,23 +42,21 @@ export default async function handler(req, res) {
             marks: marks
         });
         
-        // Use string concatenation to avoid template literal parsing issues
-        const query = 'INSERT INTO "' + cleanTableName + '" (roll_number, correct_answers, wrong_answers, total_questions, marks, percentage, user_answers) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (roll_number) DO UPDATE SET correct_answers = EXCLUDED.correct_answers, wrong_answers = EXCLUDED.wrong_answers, total_questions = EXCLUDED.total_questions, marks = EXCLUDED.marks, percentage = EXCLUDED.percentage, user_answers = EXCLUDED.user_answers, submitted_at = CURRENT_TIMESTAMP RETURNING *';
-        
-        console.log('Query:', query);
-        
-        const params = [
-            rollNumber,
-            correctAnswers,
-            wrongAnswers,
-            totalQuestions,
-            marks,
-            percentage,
-            JSON.stringify(userAnswers)
-        ];
-        
-        // Execute query using sql.query() for parameterized queries
-        const result = await sql.query(query, params);
+        // Use Neon's tagged template syntax
+        const result = await sql`
+            INSERT INTO ${sql('"' + cleanTableName + '"')} 
+            (roll_number, correct_answers, wrong_answers, total_questions, marks, percentage, user_answers) 
+            VALUES (${rollNumber}, ${correctAnswers}, ${wrongAnswers}, ${totalQuestions}, ${marks}, ${percentage}, ${JSON.stringify(userAnswers)})
+            ON CONFLICT (roll_number) DO UPDATE SET
+                correct_answers = EXCLUDED.correct_answers,
+                wrong_answers = EXCLUDED.wrong_answers,
+                total_questions = EXCLUDED.total_questions,
+                marks = EXCLUDED.marks,
+                percentage = EXCLUDED.percentage,
+                user_answers = EXCLUDED.user_answers,
+                submitted_at = CURRENT_TIMESTAMP
+            RETURNING *
+        `;
         
         console.log('✅ Results saved successfully:', {
             table: cleanTableName,
@@ -70,7 +68,7 @@ export default async function handler(req, res) {
         return res.status(200).json({
             success: true,
             message: 'Results saved successfully',
-            data: result.rows && result.rows[0] ? result.rows[0] : null
+            data: result[0]
         });
         
     } catch (error) {

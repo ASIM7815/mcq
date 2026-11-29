@@ -19,14 +19,21 @@ export default async function handler(req, res) {
         // Initialize Neon connection
         const sql = neon(process.env.NEON_DATABASE_URL);
         
-        // Execute query using sql.query() for parameterized queries
-        const result = await sql.query(query, params || []);
+        // For generic queries, we need to be careful with the syntax
+        // Neon serverless uses tagged templates, not traditional parameterized queries
+        // However, for dynamic queries passed from frontend, we can't use tagged templates safely
+        // So we'll construct the query string with interpolated params
         
-        // Return results (result.rows contains the data)
+        // This is a passthrough endpoint - be very careful with what queries are allowed!
+        // In production, you should whitelist allowed queries or use specific endpoints
+        
+        const result = await sql`${sql(query)}`;
+        
+        // Return results
         return res.status(200).json({
             success: true,
-            rows: result.rows || result,
-            rowCount: result.rows ? result.rows.length : result.length
+            rows: result,
+            rowCount: result.length
         });
     } catch (error) {
         console.error('Database query error:', error);
