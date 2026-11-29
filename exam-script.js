@@ -165,6 +165,13 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
         subjectConfig.questionBank = fspythonQuestions;
         subjectConfig.totalQuestions = 20; // FS exam has 20 questions
         subjectConfig.maxMarks = 25; // FS exam has 25 marks
+    } else if (uniqueCode.toLowerCase() === 'fs2026') {
+        currentSubject = '2nd ECE FS Python';
+        subjectConfig.tableName = 'ECEFS';
+        subjectConfig.resultsTable = 'ECEFSRESULT';
+        subjectConfig.questionBank = fspythonQuestions;
+        subjectConfig.totalQuestions = 20; // FS exam has 20 questions
+        subjectConfig.maxMarks = 25; // FS exam has 25 marks
     } else {
         hideLoading();
         alert('Invalid unique code! Please check and try again.');
@@ -195,7 +202,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
-                    query: `SELECT * FROM ${subjectConfig.resultsTable} WHERE roll_number = $1 LIMIT 1`,
+                    query: `SELECT * FROM "${subjectConfig.resultsTable}" WHERE roll_number = $1 LIMIT 1`,
                     params: [rollNumber]
                 })
             });
@@ -222,7 +229,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
-                    query: `UPDATE ${subjectConfig.tableName} SET verified_at = NOW() WHERE roll_number = $1`,
+                    query: `UPDATE "${subjectConfig.tableName}" SET verified_at = NOW() WHERE roll_number = $1`,
                     params: [rollNumber]
                 })
             });

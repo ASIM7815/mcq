@@ -2,11 +2,11 @@
   "name": "isl-exam-portal",
   "version": "2.0.0",
   "description": "ISL Engineering College Online Exam Portal with Neon Database",
+  "type": "module",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js",
-    "test": "node test-connection.js"
+    "dev": "node server.js"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
