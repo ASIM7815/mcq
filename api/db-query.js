@@ -19,8 +19,8 @@ export default async function handler(req, res) {
         // Initialize Neon connection
         const sql = neon(process.env.NEON_DATABASE_URL);
         
-        // Execute query
-        const result = await sql(query, params || []);
+        // Execute query using sql.query() for parameterized queries
+        const result = await sql.query(query, params || []);
         
         // Return results
         return res.status(200).json({

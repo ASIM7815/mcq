@@ -57,8 +57,8 @@ export default async function handler(req, res) {
             JSON.stringify(userAnswers)
         ];
         
-        // Execute query
-        const result = await sql(query, params);
+        // Execute query using sql.query() for parameterized queries
+        const result = await sql.query(query, params);
         
         console.log('✅ Results saved successfully:', {
             table: cleanTableName,

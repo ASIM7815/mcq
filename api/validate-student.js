@@ -41,8 +41,8 @@ export default async function handler(req, res) {
         
         const params = [rollNumber, uniqueCode];
         
-        // Execute query
-        const result = await sql(query, params);
+        // Execute query using sql.query() for parameterized queries
+        const result = await sql.query(query, params);
         
         if (result.length > 0) {
             // Student found and credentials are valid
