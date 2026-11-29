@@ -229,20 +229,26 @@ app.post('/api/db-query', async (req, res) => {
 });
 
 // ============================================
-// START SERVER
+// START SERVER (Local only)
 // ============================================
 
-app.listen(PORT, () => {
-    console.log('\n🚀 ======================================');
-    console.log(`   Server running on port ${PORT}`);
-    console.log(`   📱 Frontend: http://localhost:${PORT}`);
-    console.log(`   🔌 API: http://localhost:${PORT}/api`);
-    console.log('   ======================================\n');
-});
+// Only start server if not in Vercel environment
+if (process.env.VERCEL !== '1') {
+    app.listen(PORT, () => {
+        console.log('\n🚀 ======================================');
+        console.log(`   Server running on port ${PORT}`);
+        console.log(`   📱 Frontend: http://localhost:${PORT}`);
+        console.log(`   🔌 API: http://localhost:${PORT}/api`);
+        console.log('   ======================================\n');
+    });
 
-// Graceful shutdown
-process.on('SIGTERM', () => {
-    console.log('SIGTERM received, closing server...');
-    pool.end();
-    process.exit(0);
-});
+    // Graceful shutdown
+    process.on('SIGTERM', () => {
+        console.log('SIGTERM received, closing server...');
+        pool.end();
+        process.exit(0);
+    });
+}
+
+// Export for Vercel serverless
+export default app;
