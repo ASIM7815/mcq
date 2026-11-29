@@ -42,8 +42,8 @@ export default async function handler(req, res) {
             marks: marks
         });
         
-        // Build query with table name directly embedded (single line to avoid parsing issues)
-        const query = `INSERT INTO "${cleanTableName}" (roll_number, correct_answers, wrong_answers, total_questions, marks, percentage, user_answers) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (roll_number) DO UPDATE SET correct_answers = EXCLUDED.correct_answers, wrong_answers = EXCLUDED.wrong_answers, total_questions = EXCLUDED.total_questions, marks = EXCLUDED.marks, percentage = EXCLUDED.percentage, user_answers = EXCLUDED.user_answers, submitted_at = CURRENT_TIMESTAMP RETURNING *`;
+        // Use string concatenation to avoid template literal parsing issues
+        const query = 'INSERT INTO "' + cleanTableName + '" (roll_number, correct_answers, wrong_answers, total_questions, marks, percentage, user_answers) VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (roll_number) DO UPDATE SET correct_answers = EXCLUDED.correct_answers, wrong_answers = EXCLUDED.wrong_answers, total_questions = EXCLUDED.total_questions, marks = EXCLUDED.marks, percentage = EXCLUDED.percentage, user_answers = EXCLUDED.user_answers, submitted_at = CURRENT_TIMESTAMP RETURNING *';
         
         console.log('Query:', query);
         

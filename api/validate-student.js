@@ -33,9 +33,9 @@ export default async function handler(req, res) {
             uniqueCode: uniqueCode
         });
         
-        // Build query with table name directly embedded
-        // Cannot use parameterized table names in PostgreSQL
-        const query = `SELECT * FROM "${cleanTableName}" WHERE roll_number = $1 AND UPPER(unique_code) = UPPER($2) AND is_active = true LIMIT 1`;
+        // Use string concatenation instead of template literals
+        // This avoids any potential parsing issues with the Neon library
+        const query = 'SELECT * FROM "' + cleanTableName + '" WHERE roll_number = $1 AND UPPER(unique_code) = UPPER($2) AND is_active = true LIMIT 1';
         
         console.log('Query:', query);
         
