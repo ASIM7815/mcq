@@ -22,11 +22,11 @@ export default async function handler(req, res) {
         // Execute query using sql.query() for parameterized queries
         const result = await sql.query(query, params || []);
         
-        // Return results
+        // Return results (result.rows contains the data)
         return res.status(200).json({
             success: true,
-            rows: result,
-            rowCount: result.length
+            rows: result.rows || result,
+            rowCount: result.rows ? result.rows.length : result.length
         });
     } catch (error) {
         console.error('Database query error:', error);

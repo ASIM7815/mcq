@@ -70,7 +70,7 @@ export default async function handler(req, res) {
         return res.status(200).json({
             success: true,
             message: 'Results saved successfully',
-            data: result[0]
+            data: result.rows && result.rows[0] ? result.rows[0] : null
         });
         
     } catch (error) {

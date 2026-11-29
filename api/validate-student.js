@@ -44,13 +44,13 @@ export default async function handler(req, res) {
         // Execute query using sql.query() for parameterized queries
         const result = await sql.query(query, params);
         
-        if (result.length > 0) {
+        if (result.rows && result.rows.length > 0) {
             // Student found and credentials are valid
             console.log('✅ Student validated:', rollNumber);
             return res.status(200).json({
                 success: true,
                 valid: true,
-                student: result[0]
+                student: result.rows[0]
             });
         } else {
             // Student not found or credentials invalid
