@@ -33,15 +33,16 @@ export default async function handler(req, res) {
             uniqueCode: uniqueCode
         });
         
-        // Use Neon's tagged template syntax with string interpolation
-        // Note: table name is NOT parameterized (can't be), but values are
-        const result = await sql`
-            SELECT * FROM ${sql('"' + cleanTableName + '"')} 
-            WHERE roll_number = ${rollNumber} 
-            AND UPPER(unique_code) = UPPER(${uniqueCode}) 
-            AND is_active = true 
-            LIMIT 1
-        `;
+        // Use Neon's tagged template syntax
+        // For dynamic table names, we need to use sql.unsafe() or construct carefully
+        // Since Neon doesn't allow dynamic identifiers in tagged templates easily,
+        // we'll use a workaround: construct the full query with the table name embedded
+        
+        // Build query with table name directly (validated/cleaned above)
+        const query = `SELECT * FROM "${cleanTableName}" WHERE roll_number = $1 AND UPPER(unique_code) = UPPER($2) AND is_active = true LIMIT 1`;
+        
+        // Execute using the neon function - it returns a function that accepts query strings
+        const result = await sql(query, [rollNumber, uniqueCode]);
         
         console.log('Query executed, result count:', result.length);
         
