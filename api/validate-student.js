@@ -34,10 +34,11 @@ export default async function handler(req, res) {
         });
         
         // Query to validate student with proper table name escaping
+        // Using UPPER() for case-insensitive unique_code comparison
         const query = `
             SELECT * FROM "${cleanTableName}"
             WHERE roll_number = $1 
-            AND unique_code = $2
+            AND UPPER(unique_code) = UPPER($2)
             AND is_active = true
             LIMIT 1
         `;
@@ -57,11 +58,20 @@ export default async function handler(req, res) {
             });
         } else {
             // Student not found or credentials invalid
-            console.log('❌ Invalid credentials:', rollNumber);
+            console.log('❌ Invalid credentials:', {
+                table: cleanTableName,
+                roll: rollNumber,
+                code: uniqueCode
+            });
             return res.status(200).json({
                 success: true,
                 valid: false,
-                message: 'Invalid credentials'
+                message: 'Invalid credentials',
+                debug: {
+                    table: cleanTableName,
+                    rollChecked: rollNumber,
+                    codeChecked: uniqueCode
+                }
             });
         }
         
