@@ -42,12 +42,11 @@ export default async function handler(req, res) {
             marks: marks
         });
         
-        // Use Neon tagged template syntax
-        // Build the INSERT query with dynamic table name
-        const query = `
-            INSERT INTO "${cleanTableName}" 
+        // Use tagged template with sql.unsafe() for dynamic table name
+        const result = await sql`
+            INSERT INTO ${sql.unsafe('"' + cleanTableName + '"')} 
             (roll_number, correct_answers, wrong_answers, total_questions, marks, percentage, user_answers) 
-            VALUES ($1, $2, $3, $4, $5, $6, $7)
+            VALUES (${rollNumber}, ${correctAnswers}, ${wrongAnswers}, ${totalQuestions}, ${marks}, ${percentage}, ${JSON.stringify(userAnswers)})
             ON CONFLICT (roll_number) DO UPDATE SET
                 correct_answers = EXCLUDED.correct_answers,
                 wrong_answers = EXCLUDED.wrong_answers,
@@ -58,16 +57,6 @@ export default async function handler(req, res) {
                 submitted_at = CURRENT_TIMESTAMP
             RETURNING *
         `;
-        
-        const result = await sql(query, [
-            rollNumber,
-            correctAnswers,
-            wrongAnswers,
-            totalQuestions,
-            marks,
-            percentage,
-            JSON.stringify(userAnswers)
-        ]);
         
         console.log('✅ Results saved successfully:', {
             table: cleanTableName,
