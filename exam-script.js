@@ -16,7 +16,9 @@ let currentSubject = null; // Track which subject (DM or DSA)
 let subjectConfig = {
     tableName: '',
     resultsTable: '',
-    questionBank: []
+    questionBank: [],
+    totalQuestions: 10, // Default 10 questions
+    maxMarks: 5 // Default 5 marks
 };
 
 // Mobile-friendly anti-cheat variables
@@ -156,6 +158,13 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
         subjectConfig.tableName = '"3rdaidsalc"';
         subjectConfig.resultsTable = '"3rdaidsalcresults"';
         subjectConfig.questionBank = alcQuestions;
+    } else if (uniqueCode.toLowerCase() === 'fsece2026') {
+        currentSubject = '2nd ECE FS Python';
+        subjectConfig.tableName = '"2ndecefs"';
+        subjectConfig.resultsTable = '"2ndecefsresults"';
+        subjectConfig.questionBank = fspythonQuestions;
+        subjectConfig.totalQuestions = 20; // FS exam has 20 questions
+        subjectConfig.maxMarks = 25; // FS exam has 25 marks
     } else {
         hideLoading();
         alert('Invalid unique code! Please check and try again.');
@@ -292,9 +301,13 @@ document.getElementById('startExamBtn').addEventListener('click', async () => {
 function initializeExam() {
     examStarted = true;
     
-    // Select 10 random questions from the subject's question bank
-    examQuestions = getRandomQuestions(subjectConfig.questionBank, 10);
-    userAnswers = new Array(10).fill(null);
+    // Get total questions and max marks from config
+    const totalQuestions = subjectConfig.totalQuestions || 10;
+    const maxMarks = subjectConfig.maxMarks || 5;
+    
+    // Select random questions from the subject's question bank
+    examQuestions = getRandomQuestions(subjectConfig.questionBank, totalQuestions);
+    userAnswers = new Array(totalQuestions).fill(null);
     currentQuestionIndex = 0;
     
     // Setup anti-cheat monitoring
@@ -320,10 +333,11 @@ function getRandomQuestions(questions, count) {
 
 function displayQuestion() {
     const question = examQuestions[currentQuestionIndex];
+    const totalQuestions = subjectConfig.totalQuestions || 10;
     
     // Update progress
     document.getElementById('questionProgress').textContent = 
-        `Question ${currentQuestionIndex + 1} of 10`;
+        `Question ${currentQuestionIndex + 1} of ${totalQuestions}`;
     
     // Display question
     document.getElementById('questionText').textContent = 
@@ -382,10 +396,11 @@ function updateNavigationButtons() {
     const prevBtn = document.getElementById('prevBtn');
     const nextBtn = document.getElementById('nextBtn');
     const submitBtn = document.getElementById('submitBtn');
+    const totalQuestions = subjectConfig.totalQuestions || 10;
     
     prevBtn.disabled = currentQuestionIndex === 0;
     
-    if (currentQuestionIndex === 9) {
+    if (currentQuestionIndex === totalQuestions - 1) {
         nextBtn.style.display = 'none';
         submitBtn.style.display = 'block';
     } else {
@@ -406,7 +421,8 @@ document.getElementById('prevBtn').addEventListener('click', () => {
 });
 
 document.getElementById('nextBtn').addEventListener('click', () => {
-    if (currentQuestionIndex < 9) {
+    const totalQuestions = subjectConfig.totalQuestions || 10;
+    if (currentQuestionIndex < totalQuestions - 1) {
         currentQuestionIndex++;
         displayQuestion();
     }
@@ -488,6 +504,10 @@ async function submitExam(isViolation = false) {
     
     examStarted = false;
     
+    // Get total questions and max marks from config
+    const totalQuestions = subjectConfig.totalQuestions || 10;
+    const maxMarks = subjectConfig.maxMarks || 5;
+    
     // Calculate results
     let correctAnswers = 0;
     let wrongAnswers = 0;
@@ -500,8 +520,6 @@ async function submitExam(isViolation = false) {
         }
     });
     
-    const totalQuestions = 10;
-    const maxMarks = 5;
     const marks = (correctAnswers / totalQuestions) * maxMarks;
     const percentage = (correctAnswers / totalQuestions) * 100;
     
@@ -577,11 +595,13 @@ async function submitExam(isViolation = false) {
 }
 
 function displayResults(correct, wrong, marks, percentage) {
+    const maxMarks = subjectConfig.maxMarks || 5;
+    
     document.getElementById('rollResult').textContent = 
         `Roll Number: ${currentStudent.rollNumber}`;
     
     document.getElementById('marksValue').textContent = 
-        `${marks.toFixed(2)} / 5`;
+        `${marks.toFixed(2)} / ${maxMarks}`;
     
     document.getElementById('correctValue').textContent = correct;
     document.getElementById('wrongValue').textContent = wrong;
