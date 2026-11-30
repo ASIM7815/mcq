@@ -172,6 +172,13 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
         subjectConfig.questionBank = fspythonQuestions;
         subjectConfig.totalQuestions = 20; // FS exam has 20 questions
         subjectConfig.maxMarks = 25; // FS exam has 25 marks
+    } else if (uniqueCode.toLowerCase() === 'fs2024') {
+        currentSubject = '3rd ECE FS Python IoT';
+        subjectConfig.tableName = 'FSECESUPPLY';
+        subjectConfig.resultsTable = 'FSECESUPPLYRESULT';
+        subjectConfig.questionBank = pythoniotQuestions;
+        subjectConfig.totalQuestions = 20; // FS exam has 20 questions
+        subjectConfig.maxMarks = 25; // FS exam has 25 marks
     } else {
         hideLoading();
         alert('Invalid unique code! Please check and try again.');
