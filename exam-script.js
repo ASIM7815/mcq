@@ -535,7 +535,7 @@ async function submitExam(isViolation = false) {
     let wrongAnswers = 0;
     
     examQuestions.forEach((question, index) => {
-        if (userAnswers[index] === question.correctAnswer) {
+        if (userAnswers[index] === question.correct) {
             correctAnswers++;
         } else if (userAnswers[index] !== null) {
             wrongAnswers++;
@@ -550,8 +550,8 @@ async function submitExam(isViolation = false) {
         questionId: question.id,
         question: question.question,
         userAnswer: userAnswers[index],
-        correctAnswer: question.correctAnswer,
-        isCorrect: userAnswers[index] === question.correctAnswer
+        correctAnswer: question.correct,
+        isCorrect: userAnswers[index] === question.correct
     }));
     
     // Save to database
