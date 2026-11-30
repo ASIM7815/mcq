@@ -179,6 +179,14 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
         subjectConfig.questionBank = pythoniotQuestions;
         subjectConfig.totalQuestions = 20; // FS exam has 20 questions
         subjectConfig.maxMarks = 25; // FS exam has 25 marks
+    } else if (uniqueCode.toLowerCase() === 'dsacse2025') {
+        currentSubject = '3rd CSE FS Data Structures';
+        subjectConfig.tableName = 'CSEFSEXAM';
+        subjectConfig.resultsTable = 'CSEFSRESULT';
+        subjectConfig.questionBank = dsacseQuestions;
+        subjectConfig.totalQuestions = 25; // 25 questions
+        subjectConfig.maxMarks = 25; // 25 marks (1 mark each)
+        subjectConfig.examDuration = 30; // 30 minutes timer
     } else {
         hideLoading();
         alert('Invalid unique code! Please check and try again.');
