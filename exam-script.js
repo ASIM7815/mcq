@@ -29,6 +29,10 @@ let isMobile = false;
 let countdownInterval = null;
 let secondsRemaining = 10;
 
+// Exam timer variables
+let examTimer = null;
+let examTimeRemaining = 0; // in seconds (will be set from config)
+
 // ============================================
 // DOM ELEMENTS
 // ============================================
@@ -172,6 +176,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
         subjectConfig.questionBank = fspythonQuestions;
         subjectConfig.totalQuestions = 20; // FS exam has 20 questions
         subjectConfig.maxMarks = 25; // FS exam has 25 marks
+        subjectConfig.examDuration = 30; // 30 minutes timer
     } else if (uniqueCode.toLowerCase() === 'fs2024') {
         currentSubject = '3rd ECE FS Python IoT';
         subjectConfig.tableName = 'FSECESUPPLY';
@@ -179,6 +184,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
         subjectConfig.questionBank = pythoniotQuestions;
         subjectConfig.totalQuestions = 20; // FS exam has 20 questions
         subjectConfig.maxMarks = 25; // FS exam has 25 marks
+        subjectConfig.examDuration = 30; // 30 minutes timer
     } else if (uniqueCode.toLowerCase() === 'dsacse2025') {
         currentSubject = '3rd CSE FS Data Structures';
         subjectConfig.tableName = 'CSEFSEXAM';
@@ -331,6 +337,11 @@ function initializeExam() {
     examQuestions = getRandomQuestions(subjectConfig.questionBank, totalQuestions);
     userAnswers = new Array(totalQuestions).fill(null);
     currentQuestionIndex = 0;
+    
+    // Setup exam timer (default 30 minutes if not specified)
+    const examDuration = subjectConfig.examDuration || 30; // minutes
+    examTimeRemaining = examDuration * 60; // convert to seconds
+    startExamTimer();
     
     // Setup anti-cheat monitoring
     setupAntiCheat();
@@ -525,6 +536,9 @@ async function submitExam(isViolation = false) {
     if (!examStarted) return;
     
     examStarted = false;
+    
+    // Stop the exam timer
+    stopExamTimer();
     
     // Get total questions and max marks from config
     const totalQuestions = subjectConfig.totalQuestions || 10;
@@ -900,3 +914,59 @@ console.log('📚 DM Questions Available:', typeof dmQuestions !== 'undefined' ?
 console.log('📚 DSA Questions Available:', typeof dsaQuestions !== 'undefined' ? dsaQuestions.length : 0);
 console.log('📚 ALC Questions Available:', typeof alcQuestions !== 'undefined' ? alcQuestions.length : 0);
 console.log('🎓 System Ready!');
+
+
+// ============================================
+// EXAM TIMER FUNCTIONS
+// ============================================
+
+function startExamTimer() {
+    updateTimerDisplay();
+    
+    examTimer = setInterval(() => {
+        examTimeRemaining--;
+        updateTimerDisplay();
+        
+        // Check if time is up
+        if (examTimeRemaining <= 0) {
+            clearInterval(examTimer);
+            examTimer = null;
+            console.log('⏰ Time is up! Auto-submitting exam...');
+            alert('Time is up! Your exam will be submitted automatically.');
+            submitExam(false);
+        }
+    }, 1000);
+}
+
+function updateTimerDisplay() {
+    const minutes = Math.floor(examTimeRemaining / 60);
+    const seconds = examTimeRemaining % 60;
+    
+    const timerDisplay = document.getElementById('timerDisplay');
+    const timerElement = document.querySelector('.exam-timer');
+    
+    if (timerDisplay) {
+        timerDisplay.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    }
+    
+    // Change timer color based on remaining time
+    if (timerElement) {
+        if (examTimeRemaining <= 60) {
+            // Last 1 minute - critical (red, fast pulse)
+            timerElement.className = 'exam-timer critical';
+        } else if (examTimeRemaining <= 300) {
+            // Last 5 minutes - warning (orange)
+            timerElement.className = 'exam-timer warning';
+        } else {
+            // Normal (blue)
+            timerElement.className = 'exam-timer';
+        }
+    }
+}
+
+function stopExamTimer() {
+    if (examTimer) {
+        clearInterval(examTimer);
+        examTimer = null;
+    }
+}
