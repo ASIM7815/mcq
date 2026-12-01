@@ -200,6 +200,15 @@
                         <div class="result-value" id="percentageValue">0%</div>
                     </div>
                 </div>
+                
+                <div class="results-actions">
+                    <button class="btn btn-print" id="printResultsBtn" onclick="printResults()">
+                        🖨️ PRINT RESULTS
+                    </button>
+                    <div class="download-info" id="downloadInfo">
+                        ✅ Excel file downloaded to your computer
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -270,6 +279,9 @@
     </div>
 
     <!-- Include Scripts -->
+    <!-- XLSX Library for Excel Generation -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    
     <script src="dm-questions.js"></script>
     <script src="dsa-questions.js"></script>
     <script src="alc-questions.js"></script>

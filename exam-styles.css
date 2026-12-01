@@ -956,3 +956,149 @@ body::before {
         font-size: 24px;
     }
 }
+
+
+/* ============================================ */
+/* RESULTS ACTIONS (Print & Download Info) */
+/* ============================================ */
+
+.results-actions {
+    margin-top: 2rem;
+    text-align: center;
+}
+
+.btn-print {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 1rem 2rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    display: inline-block;
+    margin-bottom: 1rem;
+}
+
+.btn-print:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+}
+
+.btn-print:active {
+    transform: translateY(0);
+}
+
+.download-info {
+    display: none;
+    padding: 1rem;
+    background: #d1fae5;
+    color: #065f46;
+    border-radius: 8px;
+    font-weight: 500;
+    margin-top: 1rem;
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ============================================ */
+/* PRINT STYLES */
+/* ============================================ */
+
+@media print {
+    /* Hide everything except results */
+    body * {
+        visibility: hidden;
+    }
+    
+    #resultsScreen,
+    #resultsScreen * {
+        visibility: visible;
+    }
+    
+    #resultsScreen {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white;
+    }
+    
+    /* Hide buttons and download info when printing */
+    .results-actions,
+    .download-info,
+    .btn-print {
+        display: none !important;
+    }
+    
+    /* Clean print layout */
+    .results-card {
+        box-shadow: none;
+        border: 2px solid #333;
+        page-break-inside: avoid;
+    }
+    
+    .college-header {
+        border-bottom: 2px solid #333;
+        padding-bottom: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .marks-display {
+        border: 2px solid #333;
+        margin: 1.5rem 0;
+    }
+    
+    .results-grid {
+        border-top: 2px solid #333;
+        padding-top: 1rem;
+    }
+    
+    /* Add signature line */
+    .results-card::after {
+        content: "\A\A\A_________________________\AInvigilator's Signature";
+        white-space: pre;
+        display: block;
+        margin-top: 3rem;
+        text-align: right;
+        font-size: 0.9rem;
+        color: #666;
+    }
+    
+    /* Remove background images and colors for clean print */
+    body {
+        background: white !important;
+    }
+    
+    .marks-value,
+    .result-value {
+        color: #000 !important;
+    }
+}
+
+/* ============================================ */
+/* RESPONSIVE ADJUSTMENTS */
+/* ============================================ */
+
+@media (max-width: 768px) {
+    .btn-print {
+        width: 100%;
+        padding: 1.2rem;
+    }
+    
+    .download-info {
+        font-size: 0.9rem;
+    }
+}

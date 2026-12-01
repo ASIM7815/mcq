@@ -663,6 +663,100 @@ function displayResults(correct, wrong, marks, percentage) {
     }
     
     showScreen(resultsScreen);
+    
+    // Auto-download Excel file to student's computer
+    setTimeout(() => {
+        downloadResultsAsExcel(correct, wrong, marks, maxMarks, percentage);
+    }, 500);
+}
+
+// ============================================
+// EXCEL DOWNLOAD FUNCTION
+// ============================================
+
+function downloadResultsAsExcel(correct, wrong, marks, maxMarks, percentage) {
+    try {
+        // Create workbook and worksheet
+        const wb = XLSX.utils.book_new();
+        
+        // Prepare data for Excel
+        const examCode = currentStudent.uniqueCode || 'EXAM';
+        const rollNumber = currentStudent.rollNumber;
+        const submissionTime = new Date().toLocaleString('en-IN', {
+            timeZone: 'Asia/Kolkata',
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit'
+        });
+        
+        // Create data array
+        const data = [
+            ['ISL ENGINEERING COLLEGE'],
+            ['Exam Results - Official Record'],
+            [''],
+            ['Roll Number:', rollNumber],
+            ['Exam Code:', examCode],
+            ['Subject:', currentSubject || 'Exam'],
+            [''],
+            ['RESULTS'],
+            [''],
+            ['Marks Obtained:', `${marks.toFixed(2)} / ${maxMarks}`],
+            ['Percentage:', `${percentage.toFixed(2)}%`],
+            ['Correct Answers:', correct],
+            ['Wrong Answers:', wrong],
+            ['Total Questions:', subjectConfig.totalQuestions || 10],
+            [''],
+            ['Submitted At:', submissionTime],
+            [''],
+            ['This is a computer-generated result.']
+        ];
+        
+        // Convert to worksheet
+        const ws = XLSX.utils.aoa_to_sheet(data);
+        
+        // Set column widths
+        ws['!cols'] = [
+            { wch: 20 },
+            { wch: 30 }
+        ];
+        
+        // Add worksheet to workbook
+        XLSX.utils.book_append_sheet(wb, ws, 'Results');
+        
+        // Generate filename with roll number and timestamp
+        const filename = `${examCode}_${rollNumber}_Results.xlsx`;
+        
+        // Download file
+        XLSX.writeFile(wb, filename);
+        
+        console.log(`✅ Excel file downloaded: ${filename}`);
+        
+        // Show download confirmation
+        const downloadInfo = document.getElementById('downloadInfo');
+        if (downloadInfo) {
+            downloadInfo.style.display = 'block';
+            downloadInfo.textContent = `✅ Excel file downloaded: ${filename}`;
+        }
+    } catch (error) {
+        console.error('❌ Error generating Excel file:', error);
+        const downloadInfo = document.getElementById('downloadInfo');
+        if (downloadInfo) {
+            downloadInfo.style.display = 'block';
+            downloadInfo.style.color = '#ef4444';
+            downloadInfo.textContent = '⚠️ Excel download failed. Please use Print button.';
+        }
+    }
+}
+
+// ============================================
+// PRINT RESULTS FUNCTION
+// ============================================
+
+function printResults() {
+    window.print();
 }
 
 // ============================================
