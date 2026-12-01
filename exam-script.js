@@ -185,7 +185,7 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
         subjectConfig.totalQuestions = 20; // FS exam has 20 questions
         subjectConfig.maxMarks = 25; // FS exam has 25 marks
         subjectConfig.examDuration = 30; // 30 minutes timer
-    } else if (uniqueCode.toLowerCase() === 'dsa2025') {
+    } else if (uniqueCode.toLowerCase() === 'cse2025') {
         currentSubject = '3rd CSE FS Data Structures';
         subjectConfig.tableName = 'CSEFSEXAM';
         subjectConfig.resultsTable = 'CSEFSRESULT';
