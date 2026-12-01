@@ -664,22 +664,22 @@ function displayResults(correct, wrong, marks, percentage) {
     
     showScreen(resultsScreen);
     
-    // Auto-download Excel file to student's computer
+    // Auto-download PDF file to student's computer
     setTimeout(() => {
-        downloadResultsAsExcel(correct, wrong, marks, maxMarks, percentage);
+        downloadResultsAsPDF(correct, wrong, marks, maxMarks, percentage);
     }, 500);
 }
 
 // ============================================
-// EXCEL DOWNLOAD FUNCTION
+// PDF DOWNLOAD FUNCTION
 // ============================================
 
-function downloadResultsAsExcel(correct, wrong, marks, maxMarks, percentage) {
+function downloadResultsAsPDF(correct, wrong, marks, maxMarks, percentage) {
     try {
-        // Create workbook and worksheet
-        const wb = XLSX.utils.book_new();
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
         
-        // Prepare data for Excel
+        // Get exam details
         const examCode = currentStudent.uniqueCode || 'EXAM';
         const rollNumber = currentStudent.rollNumber;
         const submissionTime = new Date().toLocaleString('en-IN', {
@@ -692,61 +692,138 @@ function downloadResultsAsExcel(correct, wrong, marks, maxMarks, percentage) {
             second: '2-digit'
         });
         
-        // Create data array
-        const data = [
-            ['ISL ENGINEERING COLLEGE'],
-            ['Exam Results - Official Record'],
-            [''],
-            ['Roll Number:', rollNumber],
-            ['Exam Code:', examCode],
-            ['Subject:', currentSubject || 'Exam'],
-            [''],
-            ['RESULTS'],
-            [''],
-            ['Marks Obtained:', `${marks.toFixed(2)} / ${maxMarks}`],
-            ['Percentage:', `${percentage.toFixed(2)}%`],
-            ['Correct Answers:', correct],
-            ['Wrong Answers:', wrong],
-            ['Total Questions:', subjectConfig.totalQuestions || 10],
-            [''],
-            ['Submitted At:', submissionTime],
-            [''],
-            ['This is a computer-generated result.']
-        ];
+        // Set font
+        doc.setFont("helvetica");
         
-        // Convert to worksheet
-        const ws = XLSX.utils.aoa_to_sheet(data);
+        // Header - College Name
+        doc.setFontSize(16);
+        doc.setFont("helvetica", "bold");
+        doc.text("ISL ENGINEERING COLLEGE", 105, 20, { align: "center" });
         
-        // Set column widths
-        ws['!cols'] = [
-            { wch: 20 },
-            { wch: 30 }
-        ];
+        // Subtitle
+        doc.setFontSize(12);
+        doc.setFont("helvetica", "normal");
+        doc.text("Exam Results - Official Record", 105, 28, { align: "center" });
         
-        // Add worksheet to workbook
-        XLSX.utils.book_append_sheet(wb, ws, 'Results');
+        // Line separator
+        doc.setLineWidth(0.5);
+        doc.line(20, 32, 190, 32);
         
-        // Generate filename with roll number and timestamp
-        const filename = `${examCode}_${rollNumber}_Results.xlsx`;
+        // Student Details Section
+        doc.setFontSize(11);
+        doc.setFont("helvetica", "bold");
+        let yPos = 45;
         
-        // Download file
-        XLSX.writeFile(wb, filename);
+        doc.text("Roll Number:", 25, yPos);
+        doc.setFont("helvetica", "normal");
+        doc.text(rollNumber, 70, yPos);
         
-        console.log(`✅ Excel file downloaded: ${filename}`);
+        yPos += 8;
+        doc.setFont("helvetica", "bold");
+        doc.text("Exam Code:", 25, yPos);
+        doc.setFont("helvetica", "normal");
+        doc.text(examCode, 70, yPos);
+        
+        yPos += 8;
+        doc.setFont("helvetica", "bold");
+        doc.text("Subject:", 25, yPos);
+        doc.setFont("helvetica", "normal");
+        doc.text(currentSubject || 'Exam', 70, yPos);
+        
+        // Line separator
+        yPos += 10;
+        doc.setLineWidth(0.5);
+        doc.line(20, yPos, 190, yPos);
+        
+        // Results Section
+        yPos += 12;
+        doc.setFontSize(14);
+        doc.setFont("helvetica", "bold");
+        doc.text("RESULTS", 105, yPos, { align: "center" });
+        
+        yPos += 15;
+        doc.setFontSize(11);
+        
+        // Marks (Highlighted)
+        doc.setFont("helvetica", "bold");
+        doc.text("Marks Obtained:", 25, yPos);
+        doc.setFontSize(13);
+        doc.text(`${marks.toFixed(2)} / ${maxMarks}`, 70, yPos);
+        
+        yPos += 10;
+        doc.setFontSize(11);
+        
+        // Percentage
+        doc.text("Percentage:", 25, yPos);
+        doc.setFont("helvetica", "normal");
+        doc.text(`${percentage.toFixed(2)}%`, 70, yPos);
+        
+        yPos += 8;
+        doc.setFont("helvetica", "bold");
+        doc.text("Correct Answers:", 25, yPos);
+        doc.setFont("helvetica", "normal");
+        doc.text(String(correct), 70, yPos);
+        
+        yPos += 8;
+        doc.setFont("helvetica", "bold");
+        doc.text("Wrong Answers:", 25, yPos);
+        doc.setFont("helvetica", "normal");
+        doc.text(String(wrong), 70, yPos);
+        
+        yPos += 8;
+        doc.setFont("helvetica", "bold");
+        doc.text("Total Questions:", 25, yPos);
+        doc.setFont("helvetica", "normal");
+        doc.text(String(subjectConfig.totalQuestions || 10), 70, yPos);
+        
+        // Line separator
+        yPos += 12;
+        doc.setLineWidth(0.5);
+        doc.line(20, yPos, 190, yPos);
+        
+        // Submission timestamp
+        yPos += 10;
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "bold");
+        doc.text("Submitted At:", 25, yPos);
+        doc.setFont("helvetica", "normal");
+        doc.text(submissionTime, 70, yPos);
+        
+        // Footer
+        yPos += 25;
+        doc.setFontSize(9);
+        doc.setFont("helvetica", "italic");
+        doc.text("This is a computer-generated result.", 105, yPos, { align: "center" });
+        
+        // Signature line
+        yPos += 35;
+        doc.setFont("helvetica", "normal");
+        doc.line(130, yPos, 180, yPos);
+        yPos += 5;
+        doc.setFontSize(9);
+        doc.text("Invigilator's Signature", 155, yPos, { align: "center" });
+        
+        // Generate filename
+        const filename = `${examCode}_${rollNumber}_Results.pdf`;
+        
+        // Download PDF
+        doc.save(filename);
+        
+        console.log(`✅ PDF file downloaded: ${filename}`);
         
         // Show download confirmation
         const downloadInfo = document.getElementById('downloadInfo');
         if (downloadInfo) {
             downloadInfo.style.display = 'block';
-            downloadInfo.textContent = `✅ Excel file downloaded: ${filename}`;
+            downloadInfo.textContent = `✅ PDF downloaded: ${filename}`;
         }
     } catch (error) {
-        console.error('❌ Error generating Excel file:', error);
+        console.error('❌ Error generating PDF file:', error);
         const downloadInfo = document.getElementById('downloadInfo');
         if (downloadInfo) {
             downloadInfo.style.display = 'block';
             downloadInfo.style.color = '#ef4444';
-            downloadInfo.textContent = '⚠️ Excel download failed. Please use Print button.';
+            downloadInfo.textContent = '⚠️ PDF download failed. Please use Print button.';
         }
     }
 }
