@@ -1,6 +1,6 @@
 -- Setup Database for 3rd Year CSE FS Data Structures and Algorithms
 -- 228 Students (160525733001-218 + 160525733301-310)
--- Unique Code: DSACSE2025
+-- Unique Code: DSA2025
 -- Random 25 questions from 200 DSA questions, 25 marks total (1 mark each)
 -- 30 MINUTES TIMER
 -- TABLE NAMES: CSEFSEXAM and CSEFSRESULT
@@ -19,7 +19,7 @@ DROP TABLE IF EXISTS "CSEFSRESULT" CASCADE;
 CREATE TABLE "CSEFSEXAM" (
     id SERIAL PRIMARY KEY,
     roll_number VARCHAR(20) UNIQUE NOT NULL,
-    unique_code VARCHAR(50) NOT NULL DEFAULT 'DSACSE2025',
+    unique_code VARCHAR(50) NOT NULL DEFAULT 'DSA2025',
     is_active BOOLEAN DEFAULT true,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     verified_at TIMESTAMP
@@ -50,14 +50,14 @@ CREATE TABLE "CSEFSRESULT" (
 INSERT INTO "CSEFSEXAM" (roll_number, unique_code) 
 SELECT 
     '160525733' || LPAD(num::TEXT, 3, '0'),
-    'DSACSE2025'
+    'DSA2025'
 FROM generate_series(1, 218) AS num;
 
 -- Insert 160525733301 to 160525733310 (10 students)
 INSERT INTO "CSEFSEXAM" (roll_number, unique_code) 
 SELECT 
     '160525733' || LPAD((300 + num)::TEXT, 3, '0'),
-    'DSACSE2025'
+    'DSA2025'
 FROM generate_series(1, 10) AS num;
 
 -- ============================================
@@ -94,7 +94,7 @@ DO $$
 BEGIN
     RAISE NOTICE '✅ 3rd Year CSE FS DSA Database Setup Complete!';
     RAISE NOTICE '📊 Total Students: 228';
-    RAISE NOTICE '🔑 Unique Code: DSACSE2025';
+    RAISE NOTICE '🔑 Unique Code: DSA2025';
     RAISE NOTICE '📚 Questions: 200 (Random 25 per exam)';
     RAISE NOTICE '📝 Max Marks: 25 (1 mark per question)';
     RAISE NOTICE '⏱️  Timer: 30 minutes';
