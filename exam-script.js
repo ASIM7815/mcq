@@ -201,6 +201,14 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
         subjectConfig.totalQuestions = 25; // 25 questions
         subjectConfig.maxMarks = 25; // 25 marks (1 mark each)
         subjectConfig.examDuration = 30; // 30 minutes timer
+    } else if (uniqueCode.toLowerCase() === 'aids200') {
+        currentSubject = 'AIDS FS Data Structures';
+        subjectConfig.tableName = 'AIDSFS';
+        subjectConfig.resultsTable = 'AIDSFSRESULTS';
+        subjectConfig.questionBank = dsacseQuestions;
+        subjectConfig.totalQuestions = 25; // 25 questions
+        subjectConfig.maxMarks = 25; // 25 marks (1 mark each)
+        subjectConfig.examDuration = 30; // 30 minutes timer
     } else {
         hideLoading();
         alert('Invalid unique code! Please check and try again.');
